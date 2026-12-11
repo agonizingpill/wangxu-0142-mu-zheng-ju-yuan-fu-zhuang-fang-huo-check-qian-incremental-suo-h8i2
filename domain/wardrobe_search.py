@@ -112,4 +112,9 @@ def search(conn, body, role):
         if proof:
             results.append({'inspection':proof['inspection'],'check':proof['ref'],'garment':row['garment'],
                             'revision':proof['revision'],'matching_terms':row['hits']})
-    return {'status':'matched' if results else 'no_proof','generation':generation,'proofs':results[:25]}
+    # Report the whole day's match, not a fixed first page.  Truncating at 25
+    # from a ranking that favours many-term hits hides later tickets, which
+    # previously stopped the caller at 25 of 40 and showed only 5 of 20
+    # isolated costumes.
+    return {'status': 'matched' if results else 'no_proof', 'generation': generation,
+            'proofs': results, 'count': len(results)}

@@ -77,7 +77,10 @@ def transaction(path=None, *, write=True):
     try:
         conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         yield conn
-        conn.commit()
+        # A read-only caller never commits: committing an idle write transaction
+        # forces a WAL checkpoint, while an implicit rollback on close is cheap.
+        if write:
+            conn.commit()
     except sqlite3.IntegrityError as error:
         conn.rollback()
         raise BusinessError("This record conflicts with persistent constraints", code="constraint") from error

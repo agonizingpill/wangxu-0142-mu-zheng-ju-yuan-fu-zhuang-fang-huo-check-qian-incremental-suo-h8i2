@@ -5,3 +5,7 @@
 - `fire-check` 读取 inspection, terms, issued_on, valid_until, pass_mark，关联 garments。示例请求 `{"ref": "proof-blue", "inspection": "2026-4-A", "terms": "棉麻 外套 干式", "issued_on": "2026-12-09", "valid_until": "2027-01-09", "pass_mark": true, "garments": "g-blue"}`。
 - `shelf-rule` 读取 classification, storage_limit, compartment，关联 checks, stages。示例请求 `{"ref": "rule-7", "classification": "front", "storage_limit": 30, "compartment": "东柜", "checks": "proof-blue", "stages": "flybridge"}`。
 - `wardrobe-index-mark` 读取 review_date, marker, approved，关联 shelf_rules。示例请求 `{"ref": "ready-7", "review_date": "2026-12-10", "marker": "二号装台席", "approved": true, "shelf_rules": "rule-7"}`。
+- `wash-roster` 读取 stage, on，关联 wardrobe_changes。示例请求 `{"stage": "wash-call", "on": "2026-12-11"}`。
+- `wash-handover` 读取 stage, on, shift, crews，关联 wardrobe_changes。示例请求 `{"stage": "wash-call", "on": "2026-12-11", "shift": "当班", "crews": ["甲班", "乙班"]}`。
+- `sign-wash-handover` 读取 stage, on, shift, crews，关联 wardrobe_changes。示例请求同上。
+- `crew-wash-handover` 读取 sheet, crew，关联 wash_handover_sheets。示例请求 `{"sheet": "wash-call/2026-12-11/当班", "crew": "甲班"}`。

@@ -31,6 +31,30 @@ def seed(conn):
     return {"examples": len(source), "desk": 'ready-7'}
 
 
+def wash(conn):
+    """Install the separate forty-costume wash-day example."""
+    from domain import wash_seed
+    return wash_seed.install(conn)
+
+
+def demo_wash(conn):
+    """Replay the handover: ticket count, two-crew split, signature, late withdrawal."""
+    from domain import wash_handover, wash_seed, checks
+    shift = {'stage': wash_seed.STAGE['ref'], 'on': wash_seed.REVIEW_DAY}
+    roster = wash_handover.roster(conn, shift, 'viewer')
+    draft = wash_handover.handover(conn, shift, 'viewer')
+    signed = wash_handover.sign(conn, shift, 'operator')
+    victim = next(item for item in signed['items'] if item['isolate'])
+    checks.withdraw(conn, {'ref': victim['check'], 'expected_revision': 1, 'reason': '晚到撤票'}, 'admin')
+    after = wash_handover.handover(conn, shift, 'viewer')
+    return {'roster': {'items': roster['item_count'], 'isolate': roster['isolate_count']},
+            'draft': {'crews': {crew: draft['assignments'][crew]['items'] for crew in draft['crews']},
+                      'isolate_bags': draft['isolate_bags'], 'key_waits': draft['key_waits']},
+            'signed': {'sheet': signed['sheet'], 'isolate_bags': signed['isolate_bags']},
+            'withdrawn': {'costume': victim['garment'], 'crew': victim['crew'],
+                          'stopped_items': after['stopped_items'], 'isolate_bags': after['isolate_bags']}}
+
+
 def demo(conn):
     source = samples()
     target = source['index_marks']["ref"]

@@ -16,6 +16,7 @@
 
 ```sh
 python3 -m app seed
+python3 -m app seed-wash
 python3 -m app demo
 python3 -m app commands --role operator
 python3 -m app call inspect-wardrobe-index-mark --body '{"ref": "ready-7"}' 
@@ -40,3 +41,14 @@ python3 -m app call search-installation-proofs --body '{"terms": "棉麻 外套"
 ```
 
 确认数据的在线传播时，查询 `inspect-wardrobe` 可读取持久化回执。
+
+## 洗护交班
+
+`seed-wash` 装四十件戏服（东西两柜各十件普通衣、十件隔离衣）。`wash-roster` 按场区返回当日全部可洗戏服；`wash-handover` 给出两班各二十件的当班分工及其隔离袋数；`sign-wash-handover` 只签出一份，`crew-wash-handover` 凭班号查每件归属与柜位。
+
+```sh
+python3 -m app --database ./data/wash.sqlite3 seed-wash
+python3 -m app --database ./data/wash.sqlite3 call wash-handover --body '{"stage": "wash-call", "on": "2026-12-11"}'
+python3 -m app --database ./data/wash.sqlite3 call sign-wash-handover --body '{"stage": "wash-call", "on": "2026-12-11"}' --role operator
+python3 -m app --database ./data/wash.sqlite3 call crew-wash-handover --body '{"sheet": "wash-call/2026-12-11/当班", "crew": "甲班"}'
+```
